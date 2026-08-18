@@ -1,3 +1,10 @@
-from django.shortcuts import render
+from rest_framework import generics
+from .models import Building
+from .serializers import BuildingSerializer
 
-# Create your views here.
+
+class BuildingListCreateView(generics.ListCreateAPIView):
+
+    queryset = Building.objects.all()
+
+    serializer_class = BuildingSerializer
