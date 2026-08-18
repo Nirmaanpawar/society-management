@@ -12,3 +12,16 @@ class IsAdminOrFacilityManager(BasePermission):
             "ADMIN",
             "FACILITY_MANAGER"
         ]
+
+
+class IsAuthenticatedReadOnly(BasePermission):
+
+    def has_permission(self, request, view):
+
+        if request.method in ["GET", "HEAD", "OPTIONS"]:
+            return request.user.is_authenticated
+
+        return request.user.role in [
+            "ADMIN",
+            "FACILITY_MANAGER"
+        ]
