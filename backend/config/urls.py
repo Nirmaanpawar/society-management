@@ -32,4 +32,9 @@ urlpatterns = [
         TokenRefreshView.as_view(),
         name="token_refresh"
     ),
+
+    path(
+    "api/maintenance/",
+    include("maintenance.urls")
+),
 ]

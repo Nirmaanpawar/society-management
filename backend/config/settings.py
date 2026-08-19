@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'buildings',
     'assets',
     'rest_framework',
+    'maintenance',
 ]
 
 
