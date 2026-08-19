@@ -1,15 +1,19 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+
 from .models import Asset
 from .serializers import AssetSerializer
-from accounts.permissions import IsAdminOrFacilityManager
-from accounts.permissions import IsAuthenticatedReadOnly
+from accounts.permissions import IsAdminOrManager
+
+
 class AssetListCreateView(generics.ListCreateAPIView):
 
     queryset = Asset.objects.all()
-
     serializer_class = AssetSerializer
+    permission_classes = [IsAdminOrManager]
 
-    permission_classes = [
-        IsAuthenticatedReadOnly
-    ]
+
+class AssetDetailView(generics.RetrieveUpdateDestroyAPIView):
+
+    queryset = Asset.objects.all()
+    serializer_class = AssetSerializer
+    permission_classes = [IsAdminOrManager]
