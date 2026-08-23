@@ -11,7 +11,7 @@ class MaintenanceSerializer(serializers.ModelSerializer):
     )
 
     reported_by = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all()
+        read_only=True
     )
 
     assigned_to = serializers.PrimaryKeyRelatedField(
