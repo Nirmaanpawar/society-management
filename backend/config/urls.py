@@ -58,6 +58,21 @@ urlpatterns = [
     ),
 
     path(
+        "api/payment-allocations/",
+        include("payment_allocation.urls"),
+    ),
+
+    path(
+        "api/meetings/",
+        include("meetings.urls"),
+    ),
+
+    path(
+        "api/resolutions/",
+        include("resolutions.urls"),
+    ),
+
+    path(
         "api/assets/",
         include("assets.urls")
     ),

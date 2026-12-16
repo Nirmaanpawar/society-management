@@ -16,6 +16,7 @@ MANAGER_ROLES = FACILITY_MANAGER_ROLES  # Backward compatibility alias
 LEADERSHIP_ROLES = (RoleChoices.CHAIRMAN, RoleChoices.SECRETARY)
 FINANCIAL_ROLES = (RoleChoices.TREASURER, RoleChoices.SECRETARY, RoleChoices.CHAIRMAN)
 BILLING_MANAGEMENT_ROLES = FACILITY_MANAGER_ROLES + FINANCIAL_ROLES
+GOVERNANCE_MANAGEMENT_ROLES = FACILITY_MANAGER_ROLES + LEADERSHIP_ROLES
 TECHNICIAN_ROLES = (RoleChoices.TECHNICIAN,)
 WATCHMAN_ROLES = (RoleChoices.WATCHMAN,)
 MEMBER_ROLES = (RoleChoices.MEMBER,)
@@ -41,20 +42,23 @@ def active_society_roles(user, roles=None):
     return queryset
 
 
-def can_manage_society(user, society):
-    """
-    Check if the user is a platform admin or has an active facility manager role in this society.
-    Note: Chairman/Secretary/Treasurer/Member do NOT automatically have facility manager rights.
-    """
+def _has_active_role_in_society(user, society, roles=None):
+    """Return True for platform admins or users with matching active roles in society."""
     if not user or not user.is_authenticated:
         return False
     if is_platform_admin(user):
         return True
     if not society:
         return False
-    return active_society_roles(
-        user, FACILITY_MANAGER_ROLES
-    ).filter(society=society).exists()
+    return active_society_roles(user, roles).filter(society=society).exists()
+
+
+def can_manage_society(user, society):
+    """
+    Check if the user is a platform admin or has an active facility manager role in this society.
+    Note: Chairman/Secretary/Treasurer/Member do NOT automatically have facility manager rights.
+    """
+    return _has_active_role_in_society(user, society, FACILITY_MANAGER_ROLES)
 
 
 def can_manage_billing(user, society):
@@ -62,15 +66,15 @@ def can_manage_billing(user, society):
     Check if the user is a platform admin, facility manager, or financial officer
     (Treasurer, Secretary, Chairman) in this society.
     """
-    if not user or not user.is_authenticated:
-        return False
-    if is_platform_admin(user):
-        return True
-    if not society:
-        return False
-    return active_society_roles(
-        user, BILLING_MANAGEMENT_ROLES
-    ).filter(society=society).exists()
+    return _has_active_role_in_society(user, society, BILLING_MANAGEMENT_ROLES)
+
+
+def can_manage_governance(user, society):
+    """
+    Check if the user is a platform admin, facility manager, chairman, or secretary
+    in this society.
+    """
+    return _has_active_role_in_society(user, society, GOVERNANCE_MANAGEMENT_ROLES)
 
 
 def has_society_role(user, society, roles=None):
@@ -329,4 +333,31 @@ class IsFinancialManagerOrUnitOwnerReadOnly(BasePermission):
             if unit is None:
                 return False
             return has_society_role(user, society) and unit.ownerships.filter(owner__user=user).exists()
+        return False
+
+
+class IsGovernanceManagerOrSocietyReadOnly(BasePermission):
+    """
+    Platform admins, facility managers, chairmen, and secretaries can manage
+    meetings and resolutions in their societies; active members have read access.
+    """
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if is_platform_admin(user) or active_society_roles(user, GOVERNANCE_MANAGEMENT_ROLES).exists():
+            return True
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return active_society_roles(user).exists()
+        return False
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        society = get_object_society(obj)
+        if can_manage_governance(user, society):
+            return True
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return has_society_role(user, society)
         return False
