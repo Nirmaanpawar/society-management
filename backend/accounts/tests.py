@@ -306,3 +306,17 @@ class CurrentUserEndpointTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["is_platform_admin"])
         self.assertEqual(response.data["society_roles"], [])
+
+
+class SchemaDocsTests(APITestCase):
+
+    def test_openapi_schema_and_swagger_ui_accessible(self):
+        schema_res = self.client.get("/api/schema/")
+        self.assertEqual(schema_res.status_code, status.HTTP_200_OK)
+        self.assertIn("Society Management Platform API", str(schema_res.content))
+
+        docs_res = self.client.get("/api/docs/")
+        self.assertEqual(docs_res.status_code, status.HTTP_200_OK)
+
+        redoc_res = self.client.get("/api/redoc/")
+        self.assertEqual(redoc_res.status_code, status.HTTP_200_OK)

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'buildings',
     'assets',
     'rest_framework',
+    'drf_spectacular',
     'maintenance',
     'societies',
     'owners',
@@ -159,6 +160,15 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ),
     "DEFAULT_PAGINATION_CLASS": "accounts.pagination.OptionalPageNumberPagination",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Society Management Platform API",
+    "DESCRIPTION": "Multi-tenant backend API for residential societies, buildings, units, ownership, assets, maintenance, billing, governance, and share certificates.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

@@ -32,7 +32,7 @@ class MeetingSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "society_name", "resolution_count", "created_at", "updated_at"]
 
-    def get_resolution_count(self, obj):
+    def get_resolution_count(self, obj) -> int:
         annotated = getattr(obj, "_resolution_count", None)
         if annotated is not None:
             return annotated

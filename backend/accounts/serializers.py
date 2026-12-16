@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from user_society_roles.models import UserSocietyRole
 from .models import User
@@ -40,6 +41,7 @@ class UserMeSerializer(UserSerializer):
     class Meta(UserSerializer.Meta):
         fields = UserSerializer.Meta.fields + ["society_roles"]
 
+    @extend_schema_field(ActiveSocietyRoleSerializer(many=True))
     def get_society_roles(self, obj):
         roles = active_society_roles(obj).select_related("society").order_by("society__name", "role")
         return ActiveSocietyRoleSerializer(roles, many=True).data

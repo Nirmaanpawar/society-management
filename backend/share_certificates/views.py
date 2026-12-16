@@ -1,5 +1,7 @@
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.exceptions import NotFound
 
@@ -62,6 +64,7 @@ class ShareCertificateCancelView(generics.UpdateAPIView):
 
 
 class ShareCertificateDownloadView(generics.GenericAPIView):
+    serializer_class = ShareCertificateSerializer
     permission_classes = [IsAdminOrManager]
 
     def get_queryset(self):
@@ -72,6 +75,7 @@ class ShareCertificateDownloadView(generics.GenericAPIView):
 
         return ShareCertificate.objects.filter(society_id__in=society_ids_for(user, MANAGER_ROLES))
 
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     def get(self, request, pk):
         certificate = get_object_or_404(self.get_queryset(), pk=pk)
 

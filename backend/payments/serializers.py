@@ -57,7 +57,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
-    def get_paid_by_owner_name(self, obj):
+    def get_paid_by_owner_name(self, obj) -> str | None:
         return obj.paid_by_owner.full_name if obj.paid_by_owner_id else None
 
     def _get_allocated_decimal(self, obj):
@@ -66,10 +66,10 @@ class PaymentSerializer(serializers.ModelSerializer):
             return annotated
         return obj.allocations.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
 
-    def get_allocated_amount(self, obj):
+    def get_allocated_amount(self, obj) -> str:
         return f"{self._get_allocated_decimal(obj):.2f}"
 
-    def get_unallocated_amount(self, obj):
+    def get_unallocated_amount(self, obj) -> str:
         remaining = obj.amount - self._get_allocated_decimal(obj)
         return f"{remaining:.2f}"
 

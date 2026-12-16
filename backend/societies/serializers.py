@@ -27,7 +27,7 @@ class SocietySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "building_count", "created_at", "updated_at"]
 
-    def get_building_count(self, obj):
+    def get_building_count(self, obj) -> int:
         annotated = getattr(obj, "_building_count", None)
         if annotated is not None:
             return annotated

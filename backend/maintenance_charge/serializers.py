@@ -51,10 +51,10 @@ class MaintenanceChargeSerializer(serializers.ModelSerializer):
             return annotated
         return obj.payment_allocations.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
 
-    def get_allocated_amount(self, obj):
+    def get_allocated_amount(self, obj) -> str:
         return f"{self._get_allocated_decimal(obj):.2f}"
 
-    def get_balance_due(self, obj):
+    def get_balance_due(self, obj) -> str:
         balance = obj.amount - self._get_allocated_decimal(obj)
         return f"{balance:.2f}"
 

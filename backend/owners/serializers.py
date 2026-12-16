@@ -30,7 +30,7 @@ class OwnerSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "username", "unit_ids", "created_at", "updated_at"]
 
-    def get_username(self, obj):
+    def get_username(self, obj) -> str | None:
         return obj.user.username if obj.user_id else None
 
     def validate(self, attrs):
