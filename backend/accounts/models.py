@@ -3,22 +3,7 @@ from django.contrib.auth.models import AbstractUser
 
 
 class User(AbstractUser):
-
-    ADMIN = 'ADMIN'
-    FACILITY_MANAGER = 'FACILITY_MANAGER'
-    TECHNICIAN = 'TECHNICIAN'
-
-    ROLE_CHOICES = [
-        (ADMIN, 'Admin'),
-        (FACILITY_MANAGER, 'Facility Manager'),
-        (TECHNICIAN, 'Technician'),
-    ]
-
-    role = models.CharField(
-        max_length=20,
-        choices=ROLE_CHOICES,
-        default=TECHNICIAN
-    )
+    is_platform_admin = models.BooleanField(default=False)
 
     phone = models.CharField(
         max_length=15,

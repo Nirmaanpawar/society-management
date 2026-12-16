@@ -1,10 +1,12 @@
 from rest_framework import generics
+from django.db.models import Q
 
 from .models import Maintenance
 from .serializers import MaintenanceSerializer
 from accounts.permissions import (
     IsMaintenanceUser,
-    IsMaintenanceEditor
+    IsMaintenanceEditor, is_platform_admin, society_ids_for,
+    MANAGER_ROLES, TECHNICIAN_ROLES,
 )
 
 
@@ -14,15 +16,20 @@ class MaintenanceListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsMaintenanceUser]
 
     def get_queryset(self):
-
         user = self.request.user
+        queryset = Maintenance.objects.select_related("asset__building__society", "reported_by", "assigned_to")
+        if is_platform_admin(user):
+            return queryset
 
-        if user.role in ["ADMIN", "FACILITY_MANAGER"]:
-            queryset = Maintenance.objects.all()
-        else:
-            queryset = Maintenance.objects.filter(
-                assigned_to=user
-            )
+        manager_societies = society_ids_for(user, MANAGER_ROLES)
+        technician_societies = society_ids_for(user, TECHNICIAN_ROLES)
+        all_user_societies = society_ids_for(user)
+
+        queryset = queryset.filter(
+            Q(asset__building__society_id__in=manager_societies)
+            | Q(asset__building__society_id__in=technician_societies, assigned_to=user)
+            | Q(asset__building__society_id__in=all_user_societies, reported_by=user)
+        ).distinct()
 
         status = self.request.query_params.get("status")
         assigned_to = self.request.query_params.get("assigned_to")
@@ -48,6 +55,19 @@ class MaintenanceDetailView(
     generics.RetrieveUpdateDestroyAPIView
 ):
 
-    queryset = Maintenance.objects.all()
     serializer_class = MaintenanceSerializer
     permission_classes = [IsMaintenanceEditor]
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = Maintenance.objects.select_related("asset__building__society", "reported_by", "assigned_to")
+        if is_platform_admin(user):
+            return queryset
+        manager_societies = society_ids_for(user, MANAGER_ROLES)
+        technician_societies = society_ids_for(user, TECHNICIAN_ROLES)
+        all_user_societies = society_ids_for(user)
+        return queryset.filter(
+            Q(asset__building__society_id__in=manager_societies)
+            | Q(asset__building__society_id__in=technician_societies, assigned_to=user)
+            | Q(asset__building__society_id__in=all_user_societies, reported_by=user)
+        ).distinct()

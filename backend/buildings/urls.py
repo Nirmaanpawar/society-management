@@ -1,11 +1,19 @@
 from django.urls import path
-from .views import BuildingListCreateView
+from .views import (
+    BuildingListCreateView,
+    BuildingDetailView,
+)
 
 
 urlpatterns = [
     path(
-        "buildings/",
+        "",
         BuildingListCreateView.as_view(),
-        name="building-list-create"
+        name="building-list-create",
+    ),
+    path(
+        "<int:pk>/",
+        BuildingDetailView.as_view(),
+        name="building-detail",
     ),
 ]

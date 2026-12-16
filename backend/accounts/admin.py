@@ -6,12 +6,16 @@ from .models import User
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
 
+    list_display = UserAdmin.list_display + (
+        "is_platform_admin",
+        "phone",
+    )
     fieldsets = UserAdmin.fieldsets + (
         (
             "Additional Information",
             {
                 "fields": (
-                    "role",
+                    "is_platform_admin",
                     "phone",
                 )
             },
